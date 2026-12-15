@@ -31,7 +31,7 @@ section{padding:64px 22px}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes drop{from{transform:translateY(-150px) scale(.2) rotate(-90deg);opacity:0}}
 .hero .wrap{padding:0 22px}
-h1{font-family:"Noto Serif Tamil","Young Serif",serif;font-weight:700;color:var(--gold);font-size:clamp(76px,26vw,132px);line-height:1.05}
+h1{font-family:"Noto Serif Tamil","Young Serif",serif;font-weight:700;color:var(--gold);font-size:clamp(52px,15vw,112px);line-height:1.45;padding-top:6px;white-space:nowrap}
 h1 span{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;color:var(--paper);font-size:28px;margin-top:6px}
 .lead{font-family:"Young Serif",Georgia,serif;font-size:24px;line-height:1.3;margin:28px 0 12px}
 .sub{opacity:.85;max-width:34ch}
@@ -39,6 +39,21 @@ h1 span{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;co
 .btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 24px;border-radius:999px;font:600 18px "Mukta Malar",sans-serif;text-decoration:none;border:2px solid var(--gold);cursor:pointer}
 .btn.p{background:var(--gold);color:var(--leaf)}
 .btn.s{background:transparent;color:var(--paper)}
+
+/* picks + dock */
+body{padding-bottom:78px}
+.picks{background:var(--bg);color:var(--fg);padding-top:8px}
+.picks h2{font-size:30px;margin-bottom:6px}
+.picks .wrap>p{opacity:.75;margin-bottom:22px}
+.row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 22px 14px;margin:0 -22px;-webkit-overflow-scrolling:touch}
+.pk{flex:0 0 76%;max-width:300px;scroll-snap-align:center;border-radius:150px 150px 22px 22px;padding:34px 20px 22px;color:#fffdf8;text-align:center}
+.pk svg{width:82%;height:auto;display:block;margin:0 auto 10px}
+.pk h3{font-size:23px}
+.pk .ta{font-family:"Noto Serif Tamil",serif;font-weight:700;font-size:17px;opacity:.9;margin:2px 0 8px}
+.pk p{font-size:16px;line-height:1.4;margin-bottom:14px}
+.pk a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#fffdf8;color:#1d1a14;font-weight:600;text-decoration:none}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--leaf);border-top:1px solid #2d5a41}
+.dock .btn{flex:1;min-height:48px;padding:0 12px;font-size:16px}
 
 /* lamp */
 .lit{background:#0e1d15;color:var(--paper);text-align:center;position:relative;overflow:hidden}
@@ -157,6 +172,14 @@ footer{background:var(--leaf);color:var(--paper);opacity:.7;font-size:14px;paddi
   </div>
 </section>
 
+<section class="picks">
+  <div class="wrap">
+    <h2>Pick something for today</h2>
+    <p>Swipe to see what people ask for most.</p>
+  </div>
+  <div class="row" id="row" tabindex="0" aria-label="Popular flowers"></div>
+</section>
+
 <section class="moments">
   <div class="wrap">
     <h2>The moments people come to us for</h2>
@@ -208,6 +231,11 @@ footer{background:var(--leaf);color:var(--paper);opacity:.7;font-size:14px;paddi
 
 <footer>Demo design for Annai Flowers Shop. Details to be confirmed with the shop.</footer>
 
+<nav class="dock" aria-label="Quick actions">
+  <a class="btn p" href="#send">Send flowers</a>
+  <a class="btn s" href="https://www.google.com/maps/place/Annai+Flowers+Shop/@13.0216048,80.2059087,19.33z/data=!4m6!3m5!1s0x3a5267008dd7d1bd:0x898c26e754cf409b!8m2!3d13.0217028!4d80.2061947!16s%2Fg%2F11vl53dkd0?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">Directions</a>
+</nav>
+
 <script>
 const P=(n,r,rx,ry,f,o=0)=>Array.from({length:n},(_,i)=>`<ellipse rx="${rx}" ry="${ry}" cy="${-r}" fill="${f}" transform="rotate(${o+i*360/n})"/>`).join('');
 const F={
@@ -244,6 +272,22 @@ document.getElementById('fg').innerHTML=items.map(([k,ta,en,t])=>
  `<div><svg viewBox="-24 -24 48 48" aria-hidden="true">${F[k]}</svg><h3 class="ta">${ta}</h3><div class="en">${en}</div><p>${t}</p></div>`).join('');
 
 /* tag builder */
+/* picks: arch cards, drawn from the same flowers */
+const mk=(k,x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${leaf}${F[k]}</g>`;
+const line=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1))).join('');
+const art={
+  jas:'<path d="M5 75H195" stroke="#e8d6a0" stroke-width="1.5"/>'+line(8,t=>mk('jasmine',18+t*164,75,1.35)),
+  mar:'<path d="M5 30Q100 170 195 30" fill="none" stroke="#e8d6a0" stroke-width="1.5"/>'+line(7,t=>mk('marigold',15+t*170,30+Math.sin(t*Math.PI)*70,1.3)),
+  rose:[[100,68,1.9],[64,88,1.5],[136,88,1.5],[84,46,1.3],[118,44,1.3],[100,108,1.4]].map(([x,y,s])=>mk('rose',x,y,s)).join('')+'<path d="M78 122L100 148L122 122Z" fill="#fffdf8"/>',
+  pooja:[[50,50,'marigold',1.4],[110,40,'jasmine',1.3],[160,70,'kanak',1.4],[80,95,'jasmine',1.3],[130,112,'marigold',1.3],[35,110,'rose',1.2],[100,70,'rose',1.2]].map(([x,y,k,s])=>mk(k,x,y,s)).join('')
+};
+const picks=[['jas','Jasmine strands','மல்லிகைச் சரம்','For her hair and the evening lamp.','#2d5a41'],
+             ['mar','Marigold garland','சாமந்தி மாலை','For the deity, the doorway, the wedding.','#a8182a'],
+             ['rose','Rose bouquet','ரோஜா பூச்செண்டு','For the words that are hard to say.','#8a2a4b'],
+             ['pooja','Pooja flowers','பூஜை பூக்கள்','A mixed handful for the morning lamp.','#8a5300']];
+document.getElementById('row').innerHTML=picks.map(([a,en,ta,t,c])=>
+ `<article class="pk" style="background:${c}"><svg viewBox="0 0 200 150" aria-hidden="true">${art[a]}</svg><h3>${en}</h3><div class="ta">${ta}</div><p>${t}</p><a href="#send">Send this</a></article>`).join('');
+
 /* lamp: tap to light, then petals fall */
 const lit=document.querySelector('.lit'),lamp=document.getElementById('lamp');
 lamp.onclick=()=>{if(lit.classList.contains('on'))return;lit.classList.add('on');lamp.setAttribute('aria-pressed','true');shower()};
